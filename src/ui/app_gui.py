@@ -39,6 +39,7 @@ class ThermalSimulatorApp:
             ("T0 inicial (°C)", "22.0"),
             ("Paso h (h)", "0.05"),
             ("T_crit ASHRAE (°C)", "32.0"),
+            ("Hora falla t_f (h)", "12.0"),
         ]
         for label, val in defaults:
             row = ttk.Frame(panel)
@@ -50,7 +51,7 @@ class ThermalSimulatorApp:
             self.entries[label] = ent
 
         self.fault_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(panel, text="Simular falla HVAC (t=12h, eta=0.25)", variable=self.fault_var).pack(pady=8)
+        ttk.Checkbutton(panel, text="Simular falla HVAC (eta=0.25)", variable=self.fault_var).pack(pady=8)
 
         ttk.Button(panel, text="Cargar CSV de Telemetría", command=self.load_csv).pack(fill=tk.X, pady=3)
         ttk.Button(panel, text="Ejecutar Simulación", command=self.run_simulation).pack(fill=tk.X, pady=3)
@@ -95,10 +96,11 @@ class ThermalSimulatorApp:
             T0 = float(self.entries["T0 inicial (°C)"].get())
             h = float(self.entries["Paso h (h)"].get())
             T_crit = float(self.entries["T_crit ASHRAE (°C)"].get())
+            t_fault = float(self.entries["Hora falla t_f (h)"].get())
 
             model = DataCenterThermalModel(C_th=C_th, UA=UA, K_c=K_c, T_sup=T_sup, T0=T0)
             res_norm = model.simulate(self.t_data, self.Q_data, self.Tamb_data, h=h, fault=False, T_crit=T_crit)
-            res_curr = model.simulate(self.t_data, self.Q_data, self.Tamb_data, h=h, fault=self.fault_var.get(), T_crit=T_crit)
+            res_curr = model.simulate(self.t_data, self.Q_data, self.Tamb_data, h=h, fault=self.fault_var.get(), t_fault=t_fault, T_crit=T_crit)
             self.last_result = res_curr
 
             self.ax1.clear()
